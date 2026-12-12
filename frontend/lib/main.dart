@@ -7,6 +7,7 @@ import 'screens/notification_screen.dart';
 import 'screens/record_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/elder_dashboard_screen.dart';
+import 'screens/robot_screen.dart';
 import 'services/notification_service.dart';
 
 void main() async {
@@ -38,6 +39,7 @@ class MyApp extends StatelessWidget {
         '/records':       (_) => const RecordScreen(),
         '/settings':      (_) => const SettingsScreen(),
         '/elder':         (_) => const ElderDashboardScreen(),
+        '/robot':         (_) => const RobotScreen(),
       },
     );
   }

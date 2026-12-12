@@ -23,6 +23,15 @@ type EventHandler struct {
 }
 
 func NewEventHandler(events *mongo.Collection) *EventHandler {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	_, err := events.Indexes().CreateOne(ctx, mongo.IndexModel{
+		Keys:    bson.D{{Key: "elder_id", Value: 1}, {Key: "fall_id", Value: 1}},
+		Options: options.Index().SetUnique(true).SetPartialFilterExpression(bson.M{"fall_id": bson.M{"$type": "string"}}),
+	})
+	if err != nil {
+		log.Fatalf("낙상 중복 방지 인덱스 생성 실패: %v", err)
+	}
 	return &EventHandler{events: events}
 }
 
@@ -40,6 +49,7 @@ func (h *EventHandler) ReceiveFallEvent(c *gin.Context) {
 	}
 
 	event := models.FallEvent{
+		FallID:     req.FallID,
 		ID:         primitive.NewObjectID(),
 		ElderID:    req.ElderID,
 		EventType:  req.EventType,
@@ -55,6 +65,13 @@ func (h *EventHandler) ReceiveFallEvent(c *gin.Context) {
 	defer cancel()
 
 	if _, err := h.events.InsertOne(ctx, event); err != nil {
+		if mongo.IsDuplicateKeyError(err) {
+			var existing models.FallEvent
+			if err := h.events.FindOne(ctx, bson.M{"elder_id": req.ElderID, "fall_id": req.FallID}).Decode(&existing); err == nil {
+				c.JSON(http.StatusOK, gin.H{"message": "이미 수신한 이벤트", "id": existing.ID.Hex()})
+				return
+			}
+		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "이벤트 저장 실패"})
 		return
 	}

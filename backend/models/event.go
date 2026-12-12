@@ -14,6 +14,7 @@ const (
 )
 
 type FallEvent struct {
+	FallID     string             `bson:"fall_id,omitempty" json:"fall_id,omitempty"`
 	ID         primitive.ObjectID `bson:"_id,omitempty" json:"id"`
 	ElderID    string             `bson:"elder_id"      json:"elder_id"`
 	EventType  EventType          `bson:"event_type"    json:"event_type"`
@@ -26,6 +27,7 @@ type FallEvent struct {
 }
 
 type FallEventRequest struct {
+	FallID     string    `json:"fall_id" binding:"required,max=128"`
 	ElderID    string    `json:"elder_id"   binding:"required"`
 	EventType  EventType `json:"event_type" binding:"required"`
 	Action     string    `json:"action"     binding:"required"`
