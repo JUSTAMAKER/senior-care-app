@@ -141,6 +141,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Column(
                   children: [
                     _buildStatusCard(),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: FilledButton.tonalIcon(
+                        onPressed: () => Navigator.pushNamed(context, '/robot'),
+                        icon: const Icon(Icons.smart_toy_outlined),
+                        label: const Text('돌봄 로봇 · 안부 확인 · 마이크 듣기'),
+                      ),
+                    ),
                     _buildCameraSection(),
                     _buildInfoGrid(),
                     _buildRecentAlerts(),

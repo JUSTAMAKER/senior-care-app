@@ -38,6 +38,7 @@ dependencies:
   firebase_messaging: ^15.0.0
   gif_view: ^1.0.3
   mqtt_client: ^10.0.0
+  audioplayers: ^6.0.0
   video_player: ^2.8.3
   chewie: ^1.7.4
 

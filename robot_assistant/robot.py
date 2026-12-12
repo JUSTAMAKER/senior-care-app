@@ -12,6 +12,7 @@ import tempfile
 import subprocess
 
 import urllib.request
+import uuid
 import paho.mqtt.client as mqtt
 import speech_recognition as sr
 from gtts import gTTS
@@ -30,6 +31,7 @@ MQTT_TOPIC_ACTION = "senior_care/action"
 MQTT_TOPIC_STATUS = "senior_care/robot_status"   # 로봇 응답 결과 앱으로 전송
 BACKEND_URL       = os.getenv("BACKEND_URL", "http://13.238.255.200:8080")
 ELDER_ID          = os.getenv("ELDER_ID", "default_elder")
+ROBOT_INGEST_KEY  = os.getenv("ROBOT_INGEST_KEY", "")
 
 LISTEN_TIMEOUT    = 3   # 낙상 후 응답 대기 시간 (초)
 CONFIRM_WAIT      = 3   # TTS 재생 후 응답 대기 전 여유 시간 (초)
@@ -181,6 +183,7 @@ def _report_fall_to_backend(action: str, confidence: float) -> None:
     try:
         event_type = "lying_down" if action in ("Lying Down",) else "fall_detected"
         payload = json.dumps({
+            "fall_id":    uuid.uuid4().hex,
             "elder_id":   ELDER_ID,
             "event_type": event_type,
             "action":     action,
@@ -190,7 +193,7 @@ def _report_fall_to_backend(action: str, confidence: float) -> None:
         req = urllib.request.Request(
             f"{BACKEND_URL}/events/fall",
             data=payload,
-            headers={"Content-Type": "application/json"},
+            headers={"Content-Type": "application/json", "X-Robot-Key": ROBOT_INGEST_KEY},
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=5) as resp:

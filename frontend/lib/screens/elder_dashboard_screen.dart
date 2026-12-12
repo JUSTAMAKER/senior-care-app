@@ -80,6 +80,11 @@ class _ElderDashboardScreenState extends State<ElderDashboardScreen> {
                 _buildSOSButton(),
                 const SizedBox(height: 20),
                 _buildRobotCard(),
+                TextButton.icon(
+                  onPressed: () => Navigator.pushNamed(context, '/robot'),
+                  icon: const Icon(Icons.smart_toy_outlined),
+                  label: const Text('돌봄 로봇 연결 및 말동무 설정'),
+                ),
                 const SizedBox(height: 20),
               ],
             ),
